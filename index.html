@@ -619,24 +619,30 @@
       @media (prefers-color-scheme: dark) { .fun-card .f-link strong { color: #ffd34d; } }
       .empty-note { color: var(--ink-soft); font-weight: 700; padding: 18px 4px; }
 
-      /* ---------- Đăng nhập / Đăng ký ---------- */
-      body.locked header.hero, body.locked .wrap, body.locked #confetti { display: none; }
-      .auth-view { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-deep-2) 100%); }
-      .auth-card { width: 100%; max-width: 420px; background: var(--card); color: var(--ink); border-radius: 24px; box-shadow: var(--shadow); padding: 28px 24px; }
+      /* ---------- Đăng nhập tự chọn (tên + mã giới thiệu chung) ----------
+         Không bắt buộc: mở web vào thẳng bản đồ ở chế độ khách; bấm nút
+         "Đăng nhập" ở góc phải thanh trên cùng mới mở khung đăng nhập. */
+      .auth-view { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: rgba(10, 30, 46, 0.55); }
+      .auth-view[hidden] { display: none; }
+      .auth-card { position: relative; width: 100%; max-width: 420px; background: var(--card); color: var(--ink); border-radius: 24px; box-shadow: var(--shadow); padding: 28px 24px; }
+      .auth-close { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card-soft); color: var(--ink); font-size: 1.4rem; line-height: 1; font-weight: 800; cursor: pointer; }
+      .auth-close:hover { border-color: var(--teal); }
       .auth-title { font-family: "Baloo 2", "Nunito", sans-serif; font-size: 1.6rem; margin: 0 0 6px; line-height: 1.2; }
       .auth-sub { margin: 0 0 18px; color: var(--ink-soft); font-size: 0.95rem; }
-      .auth-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
-      .auth-tab { flex: 1; border: 2px solid var(--line); background: var(--card-soft); color: var(--ink); border-radius: 12px; padding: 10px; font-weight: 800; font-size: 1rem; }
-      .auth-tab.active { background: var(--teal); border-color: var(--teal); color: #fff; }
       .auth-label { display: block; font-weight: 800; font-size: 0.92rem; margin: 12px 0 6px; }
       .auth-input { width: 100%; padding: 12px 14px; font-size: 1rem; font-family: inherit; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); }
       .auth-input:focus { outline: none; border-color: var(--teal); }
-      .auth-error { background: var(--red-soft); color: var(--red); border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 0.95rem; margin: 14px 0 0; }
+      .auth-error { background: var(--red-soft); color: var(--red); border-radius: 12px; padding: 12px 14px; font-weight: 800; font-size: 1.1rem; margin: 14px 0 0; }
+      .auth-success { background: #e6f7ec; color: #157347; border-radius: 12px; padding: 12px 14px; font-weight: 800; font-size: 1.1rem; margin: 14px 0 0; }
       .auth-submit { width: 100%; margin-top: 18px; }
       .auth-hint { color: var(--ink-soft); font-size: 0.88rem; margin: 14px 0 0; }
       .auth-loading { text-align: center; color: var(--ink-soft); font-weight: 700; }
       .userbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 10px 14px; margin: 16px 0 0; font-weight: 700; }
-      .userbar .btn-ghost { min-height: 38px; padding: 6px 16px; font-size: 0.92rem; }
+      .userbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+      .userbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+      .userbar .btn-ghost, .userbar .btn-gold { min-height: 38px; padding: 6px 16px; font-size: 0.92rem; }
+      .guest-note { color: var(--ink-soft); font-size: 0.88rem; font-weight: 600; }
+      .offline-note { color: var(--ink-soft); font-size: 0.85rem; font-weight: 600; }
       @media (max-width: 640px) { .auth-card { padding: 22px 18px; } }
 
       footer.note { margin-top: 34px; color: var(--ink-soft); font-size: 0.88rem; text-align: center; }
@@ -647,28 +653,22 @@
       }
     </style>
   </head>
-  <body class="locked">
-    <!-- Màn hình đăng nhập / đăng ký: hiện trước khi vào app, không có chế độ khách -->
-    <section id="authView" class="auth-view" aria-label="Đăng nhập">
-      <div class="auth-card">
-        <h1 class="auth-title">Hành trình 6 đảo Toán 8</h1>
-        <p class="auth-sub">Đăng nhập để học tiếp trên mọi máy. Chưa có tài khoản? Đăng ký miễn phí nhé.</p>
-        <div class="auth-tabs" role="tablist">
-          <button type="button" id="authTabLogin" class="auth-tab active">Đăng nhập</button>
-          <button type="button" id="authTabRegister" class="auth-tab">Đăng ký</button>
-        </div>
+  <body>
+    <!-- Khung đăng nhập tự chọn: chỉ mở khi bấm nút "Đăng nhập", bấm X (hoặc bấm ra ngoài, hoặc phím Esc) là đóng và quay lại bản đồ -->
+    <section id="authView" class="auth-view" aria-label="Đăng nhập" hidden>
+      <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+        <button class="auth-close" id="authClose" type="button" aria-label="Đóng, quay lại bản đồ">×</button>
+        <h1 class="auth-title" id="authTitle">Hành trình 6 đảo Toán 8</h1>
+        <p class="auth-sub">Nhập tên đăng nhập và mã giới thiệu chung để lưu tiến độ theo tên, học tiếp được trên máy nào. Không nhập vẫn học được bình thường ở chế độ khách.</p>
         <form id="authForm" novalidate>
-          <label class="auth-label" for="authUsername">Tên người dùng</label>
+          <label class="auth-label" for="authUsername">Tên đăng nhập</label>
           <input id="authUsername" class="auth-input" type="text" autocomplete="username" placeholder="Ví dụ: bao_duy.8a" />
-          <label class="auth-label" for="authPassword">Mật khẩu</label>
-          <input id="authPassword" class="auth-input" type="password" autocomplete="current-password" placeholder="Ít nhất 6 ký tự" />
-          <div id="authConfirmWrap" hidden>
-            <label class="auth-label" for="authConfirm">Nhập lại mật khẩu</label>
-            <input id="authConfirm" class="auth-input" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" />
-          </div>
+          <label class="auth-label" for="authCode">Mã giới thiệu chung</label>
+          <input id="authCode" class="auth-input" type="text" autocomplete="off" placeholder="Nhập mã giới thiệu" />
           <p class="auth-error" id="authError" role="alert" hidden></p>
-          <button class="btn-gold auth-submit" id="authSubmit" type="submit">Đăng nhập</button>
-          <p class="auth-hint">Tên người dùng: 3–20 ký tự, chỉ gồm chữ, số, dấu . _ - (không khoảng trắng, không phân biệt hoa thường).</p>
+          <p class="auth-success" id="authSuccess" role="status" hidden></p>
+          <button class="btn-gold auth-submit" id="authSubmit" type="submit">Vào học</button>
+          <p class="auth-hint">Tên đăng nhập: 3–20 ký tự, chỉ gồm chữ, số, dấu . _ - (không khoảng trắng, không phân biệt hoa thường). Không cần mật khẩu.</p>
         </form>
         <p class="auth-loading" id="authLoading" hidden>Đang tải…</p>
       </div>
@@ -691,10 +691,17 @@
     </header>
 
     <div class="wrap">
-      <!-- Thanh người dùng: hiện tên + nút đăng xuất sau khi đăng nhập -->
-      <div class="userbar" id="userBar" hidden>
-        <span>Xin chào, <strong id="userNameLabel"></strong></span>
-        <button class="btn-ghost" id="btnLogout" type="button">Đăng xuất</button>
+      <!-- Thanh người dùng: chế độ khách hiện ghi chú + nút Đăng nhập; sau khi đăng nhập hiện tên + nút Đăng xuất -->
+      <div class="userbar" id="userBar">
+        <span class="userbar-left">
+          <span class="guest-note" id="guestNote">Chế độ khách — tiến độ chỉ lưu trên máy này, đổi máy thì chơi lại từ đầu.</span>
+          <span id="userGreeting" hidden>Xin chào, <strong id="userNameLabel"></strong></span>
+          <span id="offlineNote" class="offline-note" hidden>Đang học ngoại tuyến trên máy này</span>
+        </span>
+        <span class="userbar-right">
+          <button class="btn-gold" id="btnLogin" type="button">Đăng nhập</button>
+          <button class="btn-ghost" id="btnLogout" type="button" hidden>Đăng xuất</button>
+        </span>
       </div>
       <!-- Trophy shelf -->
       <section class="shelf" aria-label="Tủ cúp">
@@ -746,7 +753,7 @@
             <button class="btn-ghost" id="btnLibrary" type="button">Vào thư viện vui</button>
           </div>
         </div>
-        <footer class="note">Bộ câu hỏi theo SGK Toán 8 tập 1 — Kết nối tri thức: Bài 1, 2, 4, 6, 10, 11. Mỗi đảo gồm 3 phần: Kiến thức, Phiêu lưu (8 câu trắc nghiệm) và Đấu Boss (2 câu trắc nghiệm + 2 tự luận nhập đáp án ngắn) — tổng 12 câu, và có 3 bộ câu hỏi A, B, C luân phiên theo thứ tự A → B → C → B → A: mỗi lần học lại chỉ giữ 3 câu của lần chơi ngay trước đó. Cả 6 đảo đều đã mở khóa. Tiến độ, cúp và số lần chơi được lưu theo tài khoản của em — đăng nhập trên máy nào cũng học tiếp được. Câu làm sai được gom vào Đảo Vàng để ôn lại kèm một câu mới cùng kỹ năng; điểm tự luận tự đối chiếu hiện riêng với điểm máy chấm; phụ huynh xem tiến độ ở Bảng phụ huynh ngay trên trang này. Ngoài 6 đảo, mục “Toàn bộ bài” có đủ 20 bài của SGK Toán 8 tập 1 kèm thanh tìm kiếm — mỗi bài 5 câu trắc nghiệm và 4 câu tự luận dài tự chấm — và “Thư viện vui” kể một câu chuyện toán học thú vị cho từng bài.</footer>
+        <footer class="note">Bộ câu hỏi theo SGK Toán 8 tập 1 — Kết nối tri thức: Bài 1, 2, 4, 6, 10, 11. Mỗi đảo gồm 3 phần: Kiến thức, Phiêu lưu (8 câu trắc nghiệm) và Đấu Boss (2 câu trắc nghiệm + 2 tự luận nhập đáp án ngắn) — tổng 12 câu, và có 3 bộ câu hỏi A, B, C luân phiên theo thứ tự A → B → C → B → A: mỗi lần học lại chỉ giữ 3 câu của lần chơi ngay trước đó. Cả 6 đảo đều đã mở khóa. Tiến độ, cúp và số lần chơi ở chế độ khách chỉ lưu trên máy đang dùng — đổi máy thì chơi lại từ đầu. Đăng nhập bằng tên đăng nhập và mã giới thiệu chung thì tiến độ được lưu theo tên, học tiếp được trên máy nào. Câu làm sai được gom vào Đảo Vàng để ôn lại kèm một câu mới cùng kỹ năng; điểm tự luận tự đối chiếu hiện riêng với điểm máy chấm; phụ huynh xem tiến độ ở Bảng phụ huynh ngay trên trang này. Ngoài 6 đảo, mục “Toàn bộ bài” có đủ 20 bài của SGK Toán 8 tập 1 kèm thanh tìm kiếm — mỗi bài 5 câu trắc nghiệm và 4 câu tự luận dài tự chấm — và “Thư viện vui” kể một câu chuyện toán học thú vị cho từng bài.</footer>
       </main>
 
       <!-- Quiz view -->
@@ -3637,12 +3644,17 @@
       function isUnlocked(id) { return true; } // Mở khóa toàn bộ 6 đảo — chọn đảo nào học trước cũng được
       function allPassed() { return ISLANDS.every(function (isl) { return isPassed(isl.id); }); }
 
-      /* ---------- Đăng nhập / Đăng ký bằng Firebase ----------
-         Tài khoản thật, dùng được trên mọi máy: học sinh tự đăng ký bằng
-         tên người dùng + mật khẩu. Firebase Auth chỉ nhận email nên tên
-         người dùng được chuyển thành email nội bộ "ten@dao-toan-8.local".
-         Tiến độ lưu trong Firestore: users/{uid} { username, createdAt, progress }.
+      /* ---------- Đăng nhập bằng tên + mã giới thiệu chung ----------
+         Không cần mật khẩu, không dùng số điện thoại hay OTP.
+         Mã giới thiệu dùng chung (xem hằng số SHARED_CODE ở dưới, so
+         sánh không phân biệt hoa thường, có trim khoảng trắng). Sau khi
+         nhập đúng mã, app đăng nhập ẩn danh vào Firebase (chạy ngầm,
+         học sinh không thấy gì thêm) rồi lưu tiến độ vào Firestore:
+         profiles/{ten-viet-thuong} { username, progress }. Nếu đăng
+         nhập ẩn danh hoặc Firestore lỗi thì vẫn học tiếp chỉ với
+         tiến độ local trên máy.
          saveProgress() (ở trên) hẹn đồng bộ lên Firestore sau mỗi lần lưu. */
+      const SHARED_CODE = "TOAN8";
       var FIREBASE_CONFIG = {
         apiKey: "AIzaSyBZf33IbmE_0Z3aztV9l6SaGv_dFDgv0-Q",
         authDomain: "dao-toan-8.firebaseapp.com",
@@ -3652,7 +3664,8 @@
         appId: "1:801626200826:web:1de59ec77b7a0d2cfe4743"
       };
       var firebaseReady = false, firebaseDb = null, firebaseAuth = null;
-      var currentUser = null, currentUsername = "", cloudSyncTimer = null, authMode = "login";
+      var currentUsername = "", cloudSyncTimer = null, cloudAvailable = false;
+      var USERNAME_KEY = "toan8-username";
       try {
         if (typeof firebase !== "undefined" && firebase.apps && !firebase.apps.length) {
           firebase.initializeApp(FIREBASE_CONFIG);
@@ -3664,32 +3677,30 @@
         }
       } catch (e) { firebaseReady = false; }
       function authErrorEl() { return document.getElementById("authError"); }
+      function authSuccessEl() { return document.getElementById("authSuccess"); }
       function showAuthError(msg) {
+        hideAuthSuccess();
         var el = authErrorEl();
         if (!el) return;
         el.textContent = msg;
         el.hidden = false;
       }
       function hideAuthError() { var el = authErrorEl(); if (el) el.hidden = true; }
+      function showAuthSuccess(msg) {
+        hideAuthError();
+        var el = authSuccessEl();
+        if (!el) return;
+        el.textContent = msg;
+        el.hidden = false;
+      }
+      function hideAuthSuccess() { var el = authSuccessEl(); if (el) el.hidden = true; }
       function setAuthBusy(busy) {
         var btn = document.getElementById("authSubmit");
         if (btn) btn.disabled = busy;
         var ld = document.getElementById("authLoading");
         if (ld) ld.hidden = !busy;
       }
-      function usernameToEmail(name) { return name.toLowerCase() + "@dao-toan-8.local"; }
       function validUsername(name) { return /^[A-Za-z0-9._-]{3,20}$/.test(name); }
-      function authErrorMessage(code) {
-        if (code === "auth/email-already-in-use") return "Tên người dùng này đã có người dùng, hãy chọn tên khác";
-        if (code === "auth/weak-password") return "Mật khẩu cần ít nhất 6 ký tự";
-        if (code === "auth/wrong-password") return "Sai mật khẩu, thử lại nhé";
-        if (code === "auth/user-not-found") return "Chưa có tài khoản này, hãy đăng ký mới";
-        if (code === "auth/invalid-credential") return "Sai tên người dùng hoặc mật khẩu, thử lại nhé";
-        if (code === "auth/too-many-requests") return "Đăng nhập sai quá nhiều lần, thử lại sau ít phút nhé";
-        if (code === "auth/network-request-failed") return "Không có mạng, kiểm tra lại kết nối rồi thử lại nhé";
-        if (code === "auth/invalid-email") return "Tên người dùng chưa đúng định dạng, thử lại nhé";
-        return "Có lỗi xảy ra, thử lại nhé";
-      }
       function mergeProgress(localP, cloudP) {
         var out = {};
         function mergeOne(src) {
@@ -3729,141 +3740,146 @@
         mergeOne(cloudP);
         return out;
       }
+      function updateOfflineNote() {
+        var n = document.getElementById("offlineNote");
+        if (n) n.hidden = cloudAvailable;
+      }
       function scheduleCloudSync() {
-        if (!firebaseReady || !currentUser || !firebaseDb) return;
+        if (!firebaseReady || !firebaseDb || !currentUsername) return;
         if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
         cloudSyncTimer = setTimeout(function () {
           try {
-            firebaseDb.collection("users").doc(currentUser.uid)
-              .set({ progress: progress }, { merge: true })
-              .catch(function () {});
-          } catch (e) {}
+            firebaseDb.collection("profiles").doc(currentUsername)
+              .set({ username: currentUsername, progress: progress }, { merge: true })
+              .then(function () { cloudAvailable = true; updateOfflineNote(); })
+              .catch(function () { cloudAvailable = false; updateOfflineNote(); });
+          } catch (e) { cloudAvailable = false; updateOfflineNote(); }
         }, 2000); // debounce 2 giây
       }
-      function unlockApp() {
-        document.body.classList.remove("locked");
-        var av = document.getElementById("authView");
-        if (av) av.hidden = true;
-        var bar = document.getElementById("userBar");
-        if (bar) bar.hidden = false;
-        var lbl = document.getElementById("userNameLabel");
-        if (lbl) lbl.textContent = currentUsername || "";
-        renderMap();
-        showView("map");
-      }
-      function lockApp() {
-        document.body.classList.add("locked");
+      /* Mở/đóng khung đăng nhập (modal). Đóng là quay lại bản đồ bình thường, không kẹt. */
+      function openAuthModal() {
+        hideAuthError(); hideAuthSuccess();
         var av = document.getElementById("authView");
         if (av) av.hidden = false;
-        var bar = document.getElementById("userBar");
-        if (bar) bar.hidden = true;
-        var ld = document.getElementById("authLoading");
-        if (ld) ld.hidden = true;
+        var u = document.getElementById("authUsername");
+        if (u) u.focus();
       }
-      function loadCloudProgress(user) {
+      function closeAuthModal() {
+        var av = document.getElementById("authView");
+        if (av) av.hidden = true;
+        setAuthBusy(false);
+        hideAuthError(); hideAuthSuccess();
+      }
+      /* Chuyển thanh trên cùng sang trạng thái đã đăng nhập (không đổi màn hình đang xem). */
+      function showLoggedInBar() {
+        var gn = document.getElementById("guestNote");
+        if (gn) gn.hidden = true;
+        var gr = document.getElementById("userGreeting");
+        if (gr) gr.hidden = false;
+        var lbl = document.getElementById("userNameLabel");
+        if (lbl) lbl.textContent = currentUsername || "";
+        var li = document.getElementById("btnLogin");
+        if (li) li.hidden = true;
+        var lo = document.getElementById("btnLogout");
+        if (lo) lo.hidden = false;
+        updateOfflineNote();
+      }
+      /* Quay về chế độ khách: hiện lại ghi chú khách + nút Đăng nhập. */
+      function showGuestBar() {
+        var gn = document.getElementById("guestNote");
+        if (gn) gn.hidden = false;
+        var gr = document.getElementById("userGreeting");
+        if (gr) gr.hidden = true;
+        var li = document.getElementById("btnLogin");
+        if (li) li.hidden = false;
+        var lo = document.getElementById("btnLogout");
+        if (lo) lo.hidden = true;
+        var n = document.getElementById("offlineNote");
+        if (n) n.hidden = true;
+      }
+      function unlockApp() {
+        closeAuthModal();
+        showLoggedInBar();
+      }
+      function loadCloudProgress(username) {
         if (!firebaseDb) return Promise.resolve();
-        return firebaseDb.collection("users").doc(user.uid).get().then(function (snap) {
+        return firebaseDb.collection("profiles").doc(username).get().then(function (snap) {
           var data = snap.exists ? snap.data() : null;
-          if (data && data.username) currentUsername = data.username;
           if (data && data.progress && typeof data.progress === "object") {
             progress = mergeProgress(progress, data.progress);
             saveProgress(); // ghi local + hẹn đồng bộ bản hợp nhất lên Firestore
           }
-        }).catch(function () {});
+          cloudAvailable = true; updateOfflineNote();
+        }).catch(function () { cloudAvailable = false; updateOfflineNote(); });
       }
-      function setAuthMode(mode) {
-        authMode = mode;
-        var isReg = mode === "register";
-        var tL = document.getElementById("authTabLogin"), tR = document.getElementById("authTabRegister");
-        if (tL) tL.classList.toggle("active", !isReg);
-        if (tR) tR.classList.toggle("active", isReg);
-        var cw = document.getElementById("authConfirmWrap");
-        if (cw) cw.hidden = !isReg;
-        var pw = document.getElementById("authPassword");
-        if (pw) pw.setAttribute("autocomplete", isReg ? "new-password" : "current-password");
-        var btn = document.getElementById("authSubmit");
-        if (btn) btn.textContent = isReg ? "Đăng ký" : "Đăng nhập";
-        hideAuthError();
+      function ensureAnonymous() {
+        if (!firebaseReady || !firebaseAuth) return Promise.resolve(null);
+        if (firebaseAuth.currentUser) return Promise.resolve(firebaseAuth.currentUser);
+        return firebaseAuth.signInAnonymously().then(function (cred) { return cred.user; }).catch(function () { return null; });
+      }
+      function enterApp(username) {
+        currentUsername = username;
+        try { localStorage.setItem(USERNAME_KEY, username); } catch (e) {}
+        showAuthSuccess("Đăng nhập thành công! Chào mừng, " + username + "!");
+        setTimeout(function () { setAuthBusy(false); hideAuthSuccess(); unlockApp(); }, 900);
       }
       function initAuth() {
         var form = document.getElementById("authForm");
-        var tL = document.getElementById("authTabLogin"), tR = document.getElementById("authTabRegister");
-        if (tL) tL.addEventListener("click", function () { setAuthMode("login"); });
-        if (tR) tR.addEventListener("click", function () { setAuthMode("register"); });
         var lo = document.getElementById("btnLogout");
+        var li = document.getElementById("btnLogin");
+        var cl = document.getElementById("authClose");
+        var av = document.getElementById("authView");
+        if (li) li.addEventListener("click", openAuthModal);
+        if (cl) cl.addEventListener("click", closeAuthModal);
+        if (av) av.addEventListener("click", function (ev) { if (ev.target === av) closeAuthModal(); });
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape" && av && !av.hidden) closeAuthModal();
+        });
         if (lo) lo.addEventListener("click", function () {
           if (cloudSyncTimer) { clearTimeout(cloudSyncTimer); cloudSyncTimer = null; }
-          var done = function () { currentUser = null; currentUsername = ""; lockApp(); };
+          var done = function () {
+            currentUsername = ""; cloudAvailable = false;
+            try { localStorage.removeItem(USERNAME_KEY); } catch (e) {}
+            showGuestBar(); // về chế độ khách, vẫn ở bản đồ, tiến độ local được giữ
+          };
           if (firebaseReady && firebaseAuth) { firebaseAuth.signOut().then(done).catch(done); }
           else done();
         });
         if (!form) return;
         form.addEventListener("submit", function (ev) {
           ev.preventDefault();
-          hideAuthError();
-          if (!firebaseReady) {
-            showAuthError("Không tải được Firebase, kiểm tra lại mạng rồi tải lại trang nhé");
-            return;
-          }
+          hideAuthError(); hideAuthSuccess();
           var name = (document.getElementById("authUsername").value || "").trim();
-          var pw = document.getElementById("authPassword").value || "";
+          var code = (document.getElementById("authCode").value || "").trim().toUpperCase();
           if (!validUsername(name)) {
-            showAuthError("Tên người dùng cần 3–20 ký tự, chỉ gồm chữ, số, dấu . _ - (không khoảng trắng)");
+            showAuthError("Tên đăng nhập chưa đúng: cần 3–20 ký tự, chỉ gồm chữ, số, dấu . _ - (không khoảng trắng)");
             return;
           }
-          if (pw.length < 6) { showAuthError("Mật khẩu cần ít nhất 6 ký tự"); return; }
-          var normName = name.toLowerCase();
-          if (authMode === "register") {
-            var cf = document.getElementById("authConfirm").value || "";
-            if (cf !== pw) { showAuthError("Hai lần nhập mật khẩu chưa giống nhau, kiểm tra lại nhé"); return; }
-            setAuthBusy(true);
-            firebaseAuth.createUserWithEmailAndPassword(usernameToEmail(normName), pw).then(function (cred) {
-              var u = cred.user;
-              currentUser = u; currentUsername = normName;
-              return firebaseDb.collection("users").doc(u.uid).set({
-                username: normName,
-                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                progress: progress
-              }, { merge: true });
-            }).then(function () { setAuthBusy(false); unlockApp(); }).catch(function (err) {
-              setAuthBusy(false);
-              showAuthError(authErrorMessage(err && err.code));
-            });
-          } else {
-            setAuthBusy(true);
-            firebaseAuth.signInWithEmailAndPassword(usernameToEmail(normName), pw).then(function (cred) {
-              currentUser = cred.user;
-              return loadCloudProgress(cred.user);
-            }).then(function () {
-              if (!currentUsername) currentUsername = normName;
-              setAuthBusy(false);
-              unlockApp();
-            }).catch(function (err) {
-              setAuthBusy(false);
-              showAuthError(authErrorMessage(err && err.code));
-            });
+          if (code !== SHARED_CODE) {
+            showAuthError("Mã giới thiệu chưa đúng. Kiểm tra lại mã rồi thử lại nhé.");
+            return;
           }
+          var normName = name.toLowerCase();
+          setAuthBusy(true);
+          ensureAnonymous().then(function () {
+            return loadCloudProgress(normName);
+          }).then(function () { enterApp(normName); })
+          .catch(function () { enterApp(normName); });
         });
-        if (!firebaseReady) {
-          showAuthError("Không tải được Firebase, kiểm tra lại mạng rồi tải lại trang nhé");
-          return;
-        }
-        var ld = document.getElementById("authLoading");
-        if (ld) ld.hidden = false;
+        // Firebase không tải được: vẫn học ở chế độ khách, chỉ lưu tiến độ local
+        if (!firebaseReady) return;
+        // Khôi phục phiên đã đăng nhập (nếu có) mà không chặn bản đồ:
+        // có tên lưu sẵn thì tải tiến độ đám mây về rồi cập nhật thanh trên cùng.
         firebaseAuth.onAuthStateChanged(function (user) {
-          if (ld) ld.hidden = true;
-          if (user) {
-            currentUser = user;
-            loadCloudProgress(user).then(function () {
-              if (!currentUsername) {
-                var em = user.email || "";
-                currentUsername = em.split("@")[0];
-              }
-              unlockApp();
-            });
+          if (!user) { currentUsername = ""; showGuestBar(); return; }
+          var saved = "";
+          try { saved = localStorage.getItem(USERNAME_KEY) || ""; } catch (e) {}
+          if (saved && validUsername(saved)) {
+            currentUsername = saved;
+            loadCloudProgress(saved).then(function () { showLoggedInBar(); });
           } else {
-            currentUser = null; currentUsername = "";
-            lockApp();
+            currentUsername = "";
+            showGuestBar();
           }
         });
       }
@@ -6425,9 +6441,12 @@
         document.getElementById("islandGrid").scrollBy({ left: 250, behavior: "smooth" });
       });
 
-      /* Không mở app khi chưa đăng nhập: initAuth() chờ Firebase xác nhận
-         phiên đăng nhập (hoặc hiện màn hình đăng nhập), rồi mới unlockApp(). */
+      /* Đăng nhập tự chọn: mở web vào thẳng bản đồ ở chế độ khách, tiến độ
+         lưu local. initAuth() chỉ gắn nút Đăng nhập (mở khung đăng nhập),
+         nút Đăng xuất, và khôi phục phiên đã đăng nhập (nếu có). */
       initAuth();
+      renderMap();
+      showView("map");
 </script>
 </body>
 </html>
